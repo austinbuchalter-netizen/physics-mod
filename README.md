@@ -2,7 +2,7 @@
 
 A Fabric mod about bending gravity and friction with configurable physics fields.
 
-Status: Milestone 4 (gravity). Gravity fields work. Friction fields can be switched on but do nothing yet.
+Status: Milestone 5 (friction). Gravity and friction fields work.
 
 ## Requirements
 
@@ -54,9 +54,15 @@ The three machines need an iron pickaxe or better to drop.
 | Sneak and use a machine with empty hands | Selects the next law |
 | Use the Physics Analyzer on a machine | Shows its field in chat |
 
-Until the settings screen exists, operators can set the radius (1 to 32) and intensity (1 to 100) with a command:
+New machines have a radius of 16 blocks and full intensity. Until the settings screen exists, operators can set the radius (1 to 32) and intensity (1 to 100) with a command:
 
-    /data merge block <x> <y> <z> {radius:12,intensity:50}
+    /data merge block <x> <y> <z> {radius:24,intensity:50}
+
+## What fields affect
+
+Fields act on players, mobs and dropped items. Arrows, boats, minecarts, falling blocks and other entities are not affected.
+
+**Overlap rule:** every field pulls a value (gravity or friction) toward its own target, weighted by its strength at that spot. If the strengths add up to less than 100%, the vanilla value fills the rest; otherwise the result is the weighted average of the targets. Stacking fields makes an effect more complete, never stronger than one field at 100%. Gravity and friction are calculated separately, so they combine freely: a weightless player in a low-friction field drifts, and in a high-friction field stops.
 
 ## Gravity
 
@@ -66,9 +72,8 @@ Until the settings screen exists, operators can set the radius (1 to 32) and int
 | Gravity Inversion | Gravity pulls up. At 50%, it cancels out; below that, it only weakens gravity. |
 | Normal Gravity | Vanilla gravity. Weakens other gravity fields that overlap it. |
 
-- Fields act on players, mobs and dropped items. Arrows, boats, minecarts, falling blocks and other entities are not affected.
 - A field fades out over its last 2 blocks. In an inverted field, things rise until gravity balances, about 1 block below the top. They sway around that point and come to rest within about 30 seconds.
-- **Overlap rule:** every field pulls gravity toward its own target (nullified 0, inverted -1, normal 1), weighted by its strength at that spot. If the strengths add up to less than 100%, vanilla gravity fills the rest; otherwise the result is their weighted average. Stacking fields never goes past normal or fully inverted gravity.
+- The targets for the overlap rule are 0 (nullified), -1 (inverted) and 1 (normal).
 - Rising by inverted gravity stops accelerating at 0.8 blocks per tick, and air drag holds it to about 13 blocks per second.
 - Fall distance only builds up in proportion to the remaining gravity, and being lifted resets it. Distance fallen before entering a field still counts.
 
@@ -78,12 +83,25 @@ Limitations that come from Minecraft's engine:
 - Creative flight ignores gravity, so it ignores these fields too.
 - The game calculates a player's own movement on their client. The server decides which fields exist and sends them to clients, and vanilla's movement checks still apply.
 
+## Friction
+
+"Retention" is the share of horizontal speed left after each tick. Vanilla has about 0.55 on normal ground, 0.89 on ice and 0.91 in the air.
+
+| Law | Retention at 100% intensity | Feels like |
+| --- | --- | --- |
+| Low Friction | 0.96 | Slipperier than ice: slow to start, faster than walking once moving, long slides |
+| High Friction | 0.1 | Walking at about half speed, stopping almost at once |
+
+- Friction works on the ground and in the air, but not while swimming, gliding or flying in creative mode.
+- Low friction also gives less grip, as vanilla ice does. That keeps the top speed limited.
+- Low friction never slows something that is already more slippery, and high friction never loosens something that already sticks.
+
 ## How fields work
 
 - A field is a sphere centered on its machine. An entity is inside when its position (its feet) is inside.
 - `FieldMachineBlockEntity` holds the only saved copy of the settings and publishes a `PhysicsField` snapshot when it loads or changes.
 - `FieldManager` tracks the loaded fields of one dimension. It is attached to the level, so it goes away with the world.
-- `EntityMixin` changes the gravity value that vanilla already uses, on both the server and the client. `GravityPhysics` and `LawBlending` hold the math.
+- `EntityMixin`, `LivingEntityMixin` and `ItemEntityMixin` change the gravity and friction values that vanilla already uses, on both the server and the client. `GravityPhysics`, `FrictionPhysics` and `LawBlending` hold the math.
 - `FieldIndex` finds the fields at a position by reading one 16-block cell. Nothing scans blocks, and nothing runs per tick.
 - A field exists only while its machine's chunk is loaded. The radius limit of 32 guarantees that this chunk is loaded for any entity that can move.
 

@@ -24,7 +24,7 @@ public record PhysicsField(UUID id, BlockPos source, PhysicalLaw law, int radius
 	 * in their machine's block entity and need no separate save file.
 	 */
 	public static final int MAX_RADIUS = 32;
-	public static final int DEFAULT_RADIUS = 8;
+	public static final int DEFAULT_RADIUS = 16;
 	public static final int MIN_INTENSITY = 1;
 	public static final int MAX_INTENSITY = 100;
 	public static final int DEFAULT_INTENSITY = 100;
