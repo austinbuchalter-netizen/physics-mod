@@ -11,9 +11,17 @@
   "law.laws-of-reality.high_friction": "High Friction",
   "message.laws-of-reality.activated": "%s field on",
   "message.laws-of-reality.deactivated": "%s field off",
-  "message.laws-of-reality.law_selected": "Law: %s",
   "message.laws-of-reality.analysis": "%s: %s (%s)\nRadius: %s blocks, intensity: %s%%\nEntities inside: %s, overlapping fields: %s",
   "message.laws-of-reality.state.operating": "operating",
   "message.laws-of-reality.state.unpowered": "no power",
-  "message.laws-of-reality.state.off": "off"
+  "message.laws-of-reality.state.off": "off",
+  "message.laws-of-reality.needs_fuel": "Switched on, but it needs fuel",
+  "gui.laws-of-reality.law": "Law: %s",
+  "gui.laws-of-reality.radius": "Radius: %s blocks",
+  "gui.laws-of-reality.intensity": "Intensity: %s%%",
+  "gui.laws-of-reality.turn_on": "Turn on",
+  "gui.laws-of-reality.turn_off": "Turn off",
+  "gui.laws-of-reality.needs_fuel": "Needs fuel",
+  "gui.laws-of-reality.running": "Runs for %s",
+  "gui.laws-of-reality.ready": "Ready: %s"
 }

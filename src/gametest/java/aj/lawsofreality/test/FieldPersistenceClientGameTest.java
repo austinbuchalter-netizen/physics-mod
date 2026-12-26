@@ -27,9 +27,10 @@ public class FieldPersistenceClientGameTest implements FabricClientGameTest {
 			save = world.getWorldSave();
 			BlockPos pos = context.computeOnClient(client -> client.player.blockPosition()).south(3);
 			String at = "%d %d %d".formatted(pos.getX(), pos.getY(), pos.getZ());
-			world.getServer().runCommand("setblock " + at + " laws-of-reality:law_engine[active=true]");
-			world.getServer().runCommand("data merge block " + at + " {law:\"gravity_inversion\",radius:12,intensity:35}");
+			world.getServer().runCommand("setblock " + at + " laws-of-reality:law_engine");
+			world.getServer().runCommand("data merge block " + at + " {law:\"gravity_inversion\",radius:12,intensity:35,enabled:true,Items:[{Slot:0b,id:\"minecraft:redstone_block\",count:3}]}");
 			world.getServer().runCommand("setblock %d %d %d laws-of-reality:friction_field_generator".formatted(pos.getX() + 2, pos.getY(), pos.getZ()));
+			world.getServer().waitFor(server -> !operatingFields(server).isEmpty());
 			saved = onlyOperatingField(world);
 
 			if (saved.law() != PhysicalLaw.GRAVITY_INVERSION || saved.radius() != 12 || saved.intensity() != 35) {

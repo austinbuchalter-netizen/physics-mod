@@ -8,12 +8,14 @@
 		"fabric-gametest": [
 			"aj.lawsofreality.test.ContentGameTest",
 			"aj.lawsofreality.test.FieldGameTest",
+			"aj.lawsofreality.test.EnergyGameTest",
 			"aj.lawsofreality.test.GravityGameTest",
 			"aj.lawsofreality.test.FrictionGameTest"
 		],
 		"fabric-client-gametest": [
 			"aj.lawsofreality.test.ContentClientGameTest",
 			"aj.lawsofreality.test.FieldPersistenceClientGameTest",
+			"aj.lawsofreality.test.MenuClientGameTest",
 			"aj.lawsofreality.test.GravityClientGameTest",
 			"aj.lawsofreality.test.FrictionClientGameTest"
 		]

@@ -98,7 +98,7 @@ public class FrictionClientGameTest implements FabricClientGameTest {
 			server.overworld().setBlockAndUpdate(pos, ModBlocks.FRICTION_FIELD_GENERATOR.defaultBlockState());
 			FieldMachineBlockEntity machine = (FieldMachineBlockEntity) server.overworld().getBlockEntity(pos);
 			machine.configure(law, 32, 100);
-			machine.setActive(true);
+			TestMachines.start(machine);
 		});
 		context.waitFor(client -> FieldManager.get(client.level).all().stream().anyMatch(field -> field.isOperating() && field.law() == law));
 	}

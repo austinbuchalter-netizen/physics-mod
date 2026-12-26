@@ -65,7 +65,7 @@ public class GravityGameTest {
 				helper.assertTrue(Math.abs(entity.getDeltaMovement().y) < 0.2, entity + " should not build up speed against the ceiling");
 			}
 
-			machine.setActive(false);
+			machine.setEnabled(false);
 		});
 		helper.runAfterDelay(120, () -> {
 			helper.assertValueInBetween(1.99, height(helper, pig), 2.01, "height of the pig after switching off");
@@ -156,7 +156,7 @@ public class GravityGameTest {
 		helper.setBlock(pos, ModBlocks.LAW_ENGINE);
 		FieldMachineBlockEntity machine = helper.getBlockEntity(pos, FieldMachineBlockEntity.class);
 		machine.configure(law, radius, intensity);
-		machine.setActive(true);
+		TestMachines.start(machine);
 		return machine;
 	}
 

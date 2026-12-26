@@ -6,6 +6,7 @@ import aj.lawsofreality.registry.ModBlockEntities;
 import aj.lawsofreality.registry.ModBlocks;
 import aj.lawsofreality.registry.ModCreativeTabs;
 import aj.lawsofreality.registry.ModItems;
+import aj.lawsofreality.registry.ModMenus;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -30,6 +31,7 @@ public class LawsOfReality implements ModInitializer {
 		ModItems.initialize();
 		ModCreativeTabs.initialize();
 		ModBlockEntities.initialize();
+		ModMenus.initialize();
 		FieldManager.initialize();
 		FieldMachineBlockEntity.registerEvents();
 

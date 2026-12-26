@@ -94,7 +94,7 @@ public class FrictionGameTest {
 		helper.setBlock(pos, ModBlocks.LAW_ENGINE);
 		FieldMachineBlockEntity machine = helper.getBlockEntity(pos, FieldMachineBlockEntity.class);
 		machine.configure(law, 5, 100);
-		machine.setActive(true);
+		TestMachines.start(machine);
 	}
 
 	/** Removes the machines, so their fields cannot reach a test that runs nearby. */

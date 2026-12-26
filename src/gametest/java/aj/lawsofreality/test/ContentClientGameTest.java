@@ -38,8 +38,8 @@ public class ContentClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("machines");
 
 			// Select the analyzer and use it on the switched-on Law Engine.
-			setBlock(world, middle.east(), "gravity_field_generator[active=true]");
-			setBlock(world, middle, "law_engine[facing=north,active=true]");
+			setBlock(world, middle.east(), "gravity_field_generator[active=true]{enabled:true,energy:100000}");
+			setBlock(world, middle, "law_engine[facing=north,active=true]{enabled:true,energy:100000}");
 			context.waitTicks(220);
 			context.getInput().pressKey(options -> options.keyHotbarSlots[3]);
 			context.waitTick();

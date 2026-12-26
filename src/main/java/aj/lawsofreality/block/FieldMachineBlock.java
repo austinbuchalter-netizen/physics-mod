@@ -4,6 +4,7 @@ import java.util.List;
 
 import aj.lawsofreality.block.entity.FieldMachineBlockEntity;
 import aj.lawsofreality.field.PhysicalLaw;
+import aj.lawsofreality.registry.ModBlockEntities;
 import aj.lawsofreality.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
@@ -16,12 +17,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** A machine that projects one field. Using it switches the field on or off; sneaking selects the next law. */
+import org.jspecify.annotations.Nullable;
+
+/** A machine that projects one field. Using it opens its menu; sneaking switches it on or off. */
 public class FieldMachineBlock extends BaseEntityBlock {
 	public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
@@ -49,6 +54,11 @@ public class FieldMachineBlock extends BaseEntityBlock {
 	}
 
 	@Override
+	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.FIELD_MACHINE, (_, _, _, machine) -> machine.tick());
+	}
+
+	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hit) {
 		// Let the analyzer inspect the machine instead of switching it.
@@ -59,12 +69,11 @@ public class FieldMachineBlock extends BaseEntityBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FieldMachineBlockEntity machine) {
 			if (player.isSecondaryUseActive()) {
-				machine.selectNextLaw();
-				player.sendOverlayMessage(Component.translatable("message.laws-of-reality.law_selected", machine.law().displayName()));
+				machine.setEnabled(!machine.isEnabled());
+				String message = machine.isActive() ? "activated" : machine.isEnabled() ? "needs_fuel" : "deactivated";
+				player.sendOverlayMessage(Component.translatable("message.laws-of-reality." + message, machine.law().displayName()));
 			} else {
-				machine.setActive(!machine.isActive());
-				String key = machine.isActive() ? "message.laws-of-reality.activated" : "message.laws-of-reality.deactivated";
-				player.sendOverlayMessage(Component.translatable(key, machine.law().displayName()));
+				player.openMenu(machine);
 			}
 		}
 

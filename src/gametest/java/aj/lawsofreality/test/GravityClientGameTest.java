@@ -46,7 +46,7 @@ public class GravityClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("player_hovering");
 
 			// Switch off: ordinary gravity and ordinary fall damage return.
-			world.getServer().runOnServer(server -> machine(server.overworld().getBlockEntity(machine)).setActive(false));
+			world.getServer().runOnServer(server -> machine(server.overworld().getBlockEntity(machine)).setEnabled(false));
 			waitForSync(context, world, 0);
 			float lowestHealth = 20;
 
@@ -62,7 +62,7 @@ public class GravityClientGameTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				FieldMachineBlockEntity blockEntity = machine(server.overworld().getBlockEntity(machine));
 				blockEntity.configure(PhysicalLaw.GRAVITY_NULLIFICATION, RADIUS, 100);
-				blockEntity.setActive(true);
+				TestMachines.start(blockEntity);
 			});
 			waitForSync(context, world, 1);
 			context.getInput().holdKeyFor(options -> options.keyJump, 2);
@@ -97,7 +97,7 @@ public class GravityClientGameTest implements FabricClientGameTest {
 			server.overworld().setBlockAndUpdate(pos, ModBlocks.LAW_ENGINE.defaultBlockState());
 			FieldMachineBlockEntity machine = machine(server.overworld().getBlockEntity(pos));
 			machine.configure(law, radius, 100);
-			machine.setActive(true);
+			TestMachines.start(machine);
 		});
 	}
 

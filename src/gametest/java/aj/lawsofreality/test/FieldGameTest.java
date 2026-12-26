@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -28,30 +29,21 @@ public class FieldGameTest {
 	private static final BlockPos MACHINE = new BlockPos(2, 2, 2);
 
 	@GameTest
-	public void usingAMachineSwitchesItsField(GameTestHelper helper) {
+	public void sneakingSwitchesAMachine(GameTestHelper helper) {
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setShiftKeyDown(true);
 
 		for (Block block : List.of(ModBlocks.LAW_ENGINE, ModBlocks.GRAVITY_FIELD_GENERATOR, ModBlocks.FRICTION_FIELD_GENERATOR)) {
 			helper.setBlock(MACHINE, block);
+			helper.getBlockEntity(MACHINE, FieldMachineBlockEntity.class).setItem(0, new ItemStack(Items.REDSTONE));
 			helper.assertFalse(isFieldHere(helper), "A new machine should be off");
 			helper.useBlock(MACHINE, player);
-			helper.assertTrue(isFieldHere(helper), "Using a machine should turn it on");
+			helper.assertTrue(isFieldHere(helper), "Sneaking and using a machine should turn it on");
 			helper.useBlock(MACHINE, player);
-			helper.assertFalse(isFieldHere(helper), "Using it again should turn it off");
+			helper.assertFalse(isFieldHere(helper), "Doing it again should turn it off");
 			helper.setBlock(MACHINE, Blocks.AIR);
 		}
 
-		helper.succeed();
-	}
-
-	@GameTest
-	public void sneakingSelectsTheNextLaw(GameTestHelper helper) {
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		player.setShiftKeyDown(true);
-		assertLawCycle(helper, player, ModBlocks.LAW_ENGINE, PhysicalLaw.ALL);
-		assertLawCycle(helper, player, ModBlocks.GRAVITY_FIELD_GENERATOR,
-				List.of(PhysicalLaw.GRAVITY_NULLIFICATION, PhysicalLaw.GRAVITY_INVERSION, PhysicalLaw.NORMAL_GRAVITY));
-		assertLawCycle(helper, player, ModBlocks.FRICTION_FIELD_GENERATOR, List.of(PhysicalLaw.LOW_FRICTION, PhysicalLaw.HIGH_FRICTION));
 		helper.succeed();
 	}
 
@@ -137,23 +129,10 @@ public class FieldGameTest {
 		helper.succeed();
 	}
 
-	private static void assertLawCycle(GameTestHelper helper, Player player, Block block, List<PhysicalLaw> laws) {
-		helper.setBlock(MACHINE, block);
-		FieldMachineBlockEntity machine = helper.getBlockEntity(MACHINE, FieldMachineBlockEntity.class);
-
-		for (int i = 0; i <= laws.size(); i++) {
-			helper.assertValueEqual(laws.get(i % laws.size()), published(helper, machine).law(), "law " + i + " of " + block);
-			helper.useBlock(MACHINE, player);
-		}
-
-		helper.assertFalse(machine.isActive(), "Selecting laws should not turn the machine on");
-		helper.setBlock(MACHINE, Blocks.AIR);
-	}
-
 	private static FieldMachineBlockEntity activeMachine(GameTestHelper helper, BlockPos pos, Block block) {
 		helper.setBlock(pos, block);
 		FieldMachineBlockEntity machine = helper.getBlockEntity(pos, FieldMachineBlockEntity.class);
-		machine.setActive(true);
+		TestMachines.start(machine);
 		return machine;
 	}
 

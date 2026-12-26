@@ -2,7 +2,7 @@
 
 A Fabric mod about bending gravity and friction with configurable physics fields.
 
-Status: Milestone 5 (friction). Gravity and friction fields work.
+Status: Milestone 6 (menu and energy). Gravity and friction fields work, are set in a menu and use fuel.
 
 ## Requirements
 
@@ -50,13 +50,25 @@ The three machines need an iron pickaxe or better to drop.
 
 | Action | Result |
 | --- | --- |
-| Use a machine | Switches its field on or off |
-| Sneak and use a machine with empty hands | Selects the next law |
+| Use a machine | Opens its menu: law, radius (1 to 32), intensity (1 to 100), fuel and on/off |
+| Sneak and use a machine with empty hands | Switches it on or off |
 | Use the Physics Analyzer on a machine | Shows its field in chat |
 
-New machines have a radius of 16 blocks and full intensity. Until the settings screen exists, operators can set the radius (1 to 32) and intensity (1 to 100) with a command:
+New machines have a radius of 16 blocks and full intensity.
 
-    /data merge block <x> <y> <z> {radius:24,intensity:50}
+### Fuel
+
+| Fuel | Runs a 16-block field at 100% for |
+| --- | --- |
+| Redstone dust | 30 seconds |
+| Coal or charcoal | 1 minute |
+| Blaze rod | 1.5 minutes |
+| Block of redstone | 4.5 minutes |
+| Block of coal | 9 minutes |
+
+- The cost grows with the area and the intensity: twice the radius costs four times as much, and half the intensity costs half.
+- Machines only burn fuel while they are on. A machine that runs out stays switched on and starts again when it gets fuel.
+- Hoppers can add fuel. Breaking a machine drops the fuel in its slot, but the energy of the item it is burning is lost.
 
 ## What fields affect
 
@@ -99,10 +111,11 @@ Limitations that come from Minecraft's engine:
 ## How fields work
 
 - A field is a sphere centered on its machine. An entity is inside when its position (its feet) is inside.
-- `FieldMachineBlockEntity` holds the only saved copy of the settings and publishes a `PhysicsField` snapshot when it loads or changes.
+- `FieldMachineBlockEntity` holds the only saved copy of the settings, uses energy each tick and publishes a `PhysicsField` snapshot when it loads or changes.
 - `FieldManager` tracks the loaded fields of one dimension. It is attached to the level, so it goes away with the world.
 - `EntityMixin`, `LivingEntityMixin` and `ItemEntityMixin` change the gravity and friction values that vanilla already uses, on both the server and the client. `GravityPhysics`, `FrictionPhysics` and `LawBlending` hold the math.
-- `FieldIndex` finds the fields at a position by reading one 16-block cell. Nothing scans blocks, and nothing runs per tick.
+- `FieldMachineMenu` sends the values to the player who has the menu open. Changes go through vanilla menu buttons, and the server checks each one.
+- `FieldIndex` finds the fields at a position by reading one 16-block cell. Nothing scans blocks.
 - A field exists only while its machine's chunk is loaded. The radius limit of 32 guarantees that this chunk is loaded for any entity that can move.
 
 ## License
