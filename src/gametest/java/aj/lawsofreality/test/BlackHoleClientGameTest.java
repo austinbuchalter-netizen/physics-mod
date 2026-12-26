@@ -30,6 +30,8 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		ServerTickEvents.START_SERVER_TICK.register(_ -> TICK_START.set(System.nanoTime()));
 		ServerTickEvents.END_SERVER_TICK.register(_ -> SLOWEST_TICK.accumulateAndGet(System.nanoTime() - TICK_START.get(), Math::max));
 		TestWorldSave save;
+		int renderDistance = context.computeOnClient(client -> client.options.renderDistance().get());
+		context.runOnClient(client -> client.options.renderDistance().set(12));
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			save = world.getWorldSave();
@@ -49,18 +51,20 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			int age = age(world);
 			check(age >= 50 && age < BlackHoleTimeline.COLLAPSE_START, "The black hole should continue where it was but its age is " + age);
-			context.waitTicks(BlackHoleTimeline.END);
-			check(age(world) == -1, "The black hole should finish after reloading");
+			waitForEnd(world);
 		}
+
+		context.runOnClient(client -> client.options.renderDistance().set(renderDistance));
 	}
 
 	private static void watchOneFromAfar(ClientGameTestContext context, TestSingleplayerContext world) {
 		BlockPos start = context.computeOnClient(client -> client.player.blockPosition());
 		BlockPos hole = start.offset(0, 2, 44);
 		buildScenery(world, hole);
+		world.getServer().runCommand("gamemode spectator @a");
 		context.getInput().lookAt(0, 0);
 		context.waitTicks(40);
-		int bedrock = world.getServer().computeOnServer(server -> count(server.overworld(), hole, 34, Blocks.BEDROCK.defaultBlockState()));
+		int bedrock = world.getServer().computeOnServer(server -> count(server.overworld(), hole, 60, Blocks.BEDROCK.defaultBlockState()));
 		SLOWEST_TICK.set(0);
 		world.getServer().runCommand("setblock %d %d %d laws-of-reality:black_hole".formatted(hole.getX(), hole.getY(), hole.getZ()));
 		world.getServer().runCommand("setblock %d %d %d redstone_block".formatted(hole.getX() + 1, hole.getY(), hole.getZ()));
@@ -70,21 +74,20 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		screenshotAt(context, world, 278, "black_hole_3_full");
 		screenshotAt(context, world, 312, "black_hole_4_collapse");
 		System.out.println("Black hole: slowest tick while swallowing was " + SLOWEST_TICK.getAndSet(0) / 1_000_000 + " ms");
-		screenshotAt(context, world, 328, "black_hole_5_explosion");
-		world.getServer().waitFor(server -> age(server) == -1);
+		waitForEnd(world);
 		System.out.println("Black hole: slowest tick while exploding was " + SLOWEST_TICK.get() / 1_000_000 + " ms");
 		context.waitTicks(100);
 		context.takeScreenshot("black_hole_6_crater");
 
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
-			check(count(level, hole, 26, null) == 0, "Everything within 26 blocks should be gone except bedrock");
-			check(count(level, hole, 34, Blocks.BEDROCK.defaultBlockState()) == bedrock, "All bedrock should survive");
-			check(level.getBlockState(hole.offset(36, -3, 0)).is(Blocks.GRASS_BLOCK), "The ground 36 blocks away should be untouched");
+			check(count(level, hole, 54, null) == 0, "Everything within 54 blocks should be gone except bedrock");
+			check(count(level, hole, 60, Blocks.BEDROCK.defaultBlockState()) == bedrock, "All bedrock should survive");
+			check(level.getBlockState(hole.offset(70, -3, 0)).is(Blocks.GRASS_BLOCK), "The ground 70 blocks away should be untouched");
 			check(level.getEntities(EntityTypes.PIG, _ -> true).isEmpty(), "The pigs should have been swallowed");
 			check(level.getEntities(EntityTypes.ITEM, _ -> true).isEmpty(), "Nothing should have dropped");
 		});
-		check(context.computeOnClient(client -> client.player.getHealth()) == 20.0F, "A player 44 blocks away should be unharmed");
+		world.getServer().runCommand("gamemode survival @a");
 	}
 
 	private static void standTooClose(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -97,18 +100,22 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.takeScreenshot("black_hole_7_death");
 		context.runOnClient(client -> client.player.respawn());
-		world.getServer().waitFor(server -> age(server) == -1, 400);
+		waitForEnd(world);
 		context.waitTicks(20);
+	}
+
+	private static void waitForEnd(TestSingleplayerContext world) {
+		world.getServer().waitFor(server -> age(server) == -1, 4 * BlackHoleTimeline.END);
 	}
 
 	/** Deep, solid ground is the most work a black hole can have, so this shows whether the server keeps up. */
 	private static void swallowSolidGround(ClientGameTestContext context, TestSingleplayerContext world) {
 		BlockPos hole = new BlockPos(-500, 0, -500);
 		world.getServer().runCommand("gamemode spectator @a");
-		world.getServer().runCommand("tp @a -500 13 -530 0 20");
+		world.getServer().runCommand("tp @a -500 45 -615 0 18");
 		context.waitTicks(100);
 		world.getServer().runOnServer(server -> {
-			for (BlockPos pos : BlockPos.betweenClosed(hole.offset(-40, -40, -40), hole.offset(40, -2, 40))) {
+			for (BlockPos pos : BlockPos.betweenClosed(hole.offset(-70, -62, -70), hole.offset(70, -2, 70))) {
 				BlockState state = (pos.getY() == -2 ? Blocks.GRASS_BLOCK : pos.getY() > -6 ? Blocks.DIRT : Blocks.STONE).defaultBlockState();
 				server.overworld().setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
@@ -121,11 +128,15 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		context.waitTicks(100);
 		SLOWEST_TICK.set(0);
 		world.getServer().runOnServer(server -> BlackHoleEntity.create(server.overworld(), hole));
-		screenshotAt(context, world, 130, "black_hole_8_ground");
-		screenshotAt(context, world, 270, "black_hole_9_ground_full");
+		screenshotAt(context, world, 270, "black_hole_8_ground");
 		world.getServer().waitFor(server -> age(server) >= BlackHoleTimeline.EXPLOSION_TIME - 1, 400);
 		long swallowing = SLOWEST_TICK.getAndSet(0) / 1_000_000;
-		world.getServer().waitFor(server -> age(server) == -1, 400);
+
+		for (int ticks : new int[] {4, 10, 18, 32, 50, 75}) {
+			screenshotAt(context, world, BlackHoleTimeline.EXPLOSION_TIME + ticks, "black_hole_9_blast_%02d".formatted(ticks));
+		}
+
+		waitForEnd(world);
 		long exploding = SLOWEST_TICK.get() / 1_000_000;
 		System.out.println("Black hole: in solid ground the slowest tick was " + swallowing + " ms while swallowing and " + exploding + " ms while exploding");
 		context.waitTicks(200);

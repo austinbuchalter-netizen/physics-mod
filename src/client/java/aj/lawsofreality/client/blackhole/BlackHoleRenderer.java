@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -25,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Draws the black hole as a picture that always faces the camera and plays an animation from a sprite sheet.
  *
- * <p>To replace the animation, for example with a Blender render, only {@code textures/entity/black_hole.png} has to
- * change. The constants below describe its layout, and the README has the full instructions.
+ * <p>The sheets are rendered in Blender by {@code tools/blender/effects.py}. The constants below describe their layout,
+ * and the README explains how to change them.
  */
 public class BlackHoleRenderer extends EntityRenderer<BlackHoleEntity, BlackHoleRenderState> {
 	/** Frames run left to right, then top to bottom, and loop without a seam. */
@@ -39,7 +40,17 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHoleEntity, BlackHole
 	private static final RenderType BLACK_HOLE = RenderTypes.entityTranslucentEmissive(LawsOfReality.id("textures/entity/black_hole.png"));
 	private static final Identifier SHOCKWAVE_TEXTURE = LawsOfReality.id("textures/entity/shockwave.png");
 	private static final RenderType SHOCKWAVE = RenderTypes.entityTranslucentEmissive(SHOCKWAVE_TEXTURE);
-	private static final float SHOCKWAVE_SIZE = 70.0F;
+	private static final float SHOCKWAVE_SIZE = 160.0F;
+	private static final int SHOCKWAVE_TICKS = 30;
+
+	/** The explosion is a second sheet that plays once. */
+	private static final int EXPLOSION_COLUMNS = 8;
+	private static final int EXPLOSION_ROWS = 6;
+	private static final RenderType EXPLOSION = RenderTypes.entityTranslucentEmissive(LawsOfReality.id("textures/entity/explosion.png"));
+	/** Half the width of the picture. The fire fills about 80% of it, so it reaches a little past the crater. */
+	private static final float EXPLOSION_SIZE = 90.0F;
+	/** The ground hides the lower half, so the fire is drawn a little higher. */
+	private static final float EXPLOSION_LIFT = 20.0F;
 
 	public BlackHoleRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -116,15 +127,45 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHoleEntity, BlackHole
 			submitPicture(poseStack, collector, camera, BLACK_HOLE, sphere / SPHERE_SHARE, u, v, 1.0F / SHEET_COLUMNS, 1.0F / SHEET_ROWS, 255);
 		}
 
-		float blast = (state.age - BlackHoleTimeline.EXPLOSION_TIME) / BlackHoleTimeline.BLAST_TICKS;
+		float sinceExplosion = state.age - BlackHoleTimeline.EXPLOSION_TIME;
 
-		if (blast > 0.0F && blast < 1.0F) {
-			float grown = 1.0F - (1.0F - blast) * (1.0F - blast);
-			submitPicture(poseStack, collector, camera, SHOCKWAVE, SHOCKWAVE_SIZE * grown, 0.0F, 0.0F, 1.0F, 1.0F, (int) (255 * (1.0F - blast)));
+		if (sinceExplosion > 0.0F) {
+			submitExplosion(poseStack, collector, camera, sinceExplosion);
 		}
 	}
 
-	private static void submitPicture(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, RenderType type,
+	private static void submitExplosion(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, float age) {
+		float wave = age / SHOCKWAVE_TICKS;
+
+		if (wave < 1.0F) {
+			float grown = 1.0F - (1.0F - wave) * (1.0F - wave);
+			submitPicture(poseStack, collector, camera, SHOCKWAVE, SHOCKWAVE_SIZE * grown, 0.0F, 0.0F, 1.0F, 1.0F, (int) (255 * (1.0F - wave)));
+		}
+
+		int frames = EXPLOSION_COLUMNS * EXPLOSION_ROWS;
+		float position = age / BlackHoleTimeline.BLAST_TICKS * frames;
+		int frame = (int) position;
+		poseStack.pushPose();
+		poseStack.translate(0.0F, EXPLOSION_LIFT, 0.0F);
+
+		// The next frame fades in over the current one, which makes about 10 frames per second look smooth.
+		if (frame < frames) {
+			submitExplosionFrame(poseStack, collector, camera, frame, 255);
+		}
+
+		if (frame + 1 < frames) {
+			submitExplosionFrame(poseStack, collector.order(1), camera, frame + 1, (int) (255 * (position - frame)));
+		}
+
+		poseStack.popPose();
+	}
+
+	private static void submitExplosionFrame(PoseStack poseStack, OrderedSubmitNodeCollector collector, CameraRenderState camera, int frame, int alpha) {
+		submitPicture(poseStack, collector, camera, EXPLOSION, EXPLOSION_SIZE, (float) (frame % EXPLOSION_COLUMNS) / EXPLOSION_COLUMNS,
+				(float) (frame / EXPLOSION_COLUMNS) / EXPLOSION_ROWS, 1.0F / EXPLOSION_COLUMNS, 1.0F / EXPLOSION_ROWS, alpha);
+	}
+
+	private static void submitPicture(PoseStack poseStack, OrderedSubmitNodeCollector collector, CameraRenderState camera, RenderType type,
 			float halfSize, float u, float v, float width, float height, int alpha) {
 		poseStack.pushPose();
 		poseStack.rotate(camera.orientation);

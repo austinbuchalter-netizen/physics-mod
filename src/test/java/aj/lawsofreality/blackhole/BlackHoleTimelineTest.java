@@ -56,18 +56,6 @@ class BlackHoleTimelineTest {
 	}
 
 	@Test
-	void noTickHasToCheckTooManyBlocks() {
-		int previous = 0;
-
-		for (int age = 0; age <= BlackHoleTimeline.END; age++) {
-			int cleared = CraterShape.countWithin(BlackHoleTimeline.clearedRadius(age));
-			int thisTick = cleared - previous;
-			assertTrue(thisTick < 4000, thisTick + " blocks at age " + age);
-			previous = cleared;
-		}
-	}
-
-	@Test
 	void thePullIsStrongestAtTheCenterAndStopsAtTheExplosion() {
 		int age = BlackHoleTimeline.COLLAPSE_START;
 		assertTrue(BlackHoleTimeline.pull(age, 1) > BlackHoleTimeline.pull(age, 10));

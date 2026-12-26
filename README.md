@@ -113,33 +113,42 @@ Limitations that come from Minecraft's engine:
 
 **This destroys everything around it and cannot be undone. Back up a world before trying it.**
 
-Placing the block is safe. Light it with flint and steel, a fire charge or redstone, like TNT. The whole event takes about 18 seconds:
+Placing the block is safe. Light it with flint and steel, a fire charge or redstone, like TNT. The whole event takes about 21 seconds:
 
 | Time | What happens |
 | --- | --- |
 | 0 to 2 s | It forms and starts to pull entities within 36 blocks |
 | 2 to 14 s | It swallows every block within about 18 blocks, from the inside out |
 | 14 to 16 s | It collapses to a point |
-| 16 to 17.5 s | It explodes and leaves a crater with a radius of about 30 blocks. Entities up to 40 blocks away can be hurt |
+| 16 to 21 s | It explodes and tears out a crater with a radius of about 60 blocks. Entities up to 80 blocks away can be hurt |
 
 - Swallowed blocks and the contents of chests are gone. Nothing drops.
 - Bedrock and other blocks that cannot be broken in survival mode stay. Data packs can protect more blocks with the tag `laws-of-reality:black_hole_immune`.
 - Mobs and players who reach the center are crushed. Creative players who are flying are not pulled.
 - It cannot be lit when the game rule that lets TNT explode is off.
 - It stops while its chunk is unloaded and continues when the chunk loads again.
+- Removing the blocks takes at most 25 ms of each 50 ms tick. On a slow computer the crater takes longer to finish instead of freezing the game.
+- The area stays loaded until the crater is finished.
 - Radii, times and pull strength are constants in `BlackHoleTimeline`.
 
-### Replacing the animation
+### The Blender animations
 
-The black hole is a picture that always faces the player and plays frames from one image:
-`src/main/resources/assets/laws-of-reality/textures/entity/black_hole.png`. The included one is a placeholder. To use a Blender render, replace the file and keep this layout:
+The black hole and the explosion are rendered in Blender by `tools/blender/effects.py` (tested with Blender 5.3.1). Both are sheets of pictures in `src/main/resources/assets/laws-of-reality/textures/entity/`, and the game always turns them toward the player.
 
-- 2048 x 1024 pixels, PNG with a transparent background (in Blender: Render > Film > Transparent)
-- 32 square frames of 256 x 256 pixels, 8 per row, left to right and top to bottom
-- The black sphere is centered and 27.7% of the frame's width
-- The last frame leads back into the first. The loop takes 2 seconds, which is 16 frames per second
+Run these in the project folder. If `blender` is not found, use the full path of the Blender program, for example `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"`.
 
-The game grows and shrinks the picture itself, so the render only needs the steady, spinning black hole. The explosion's ring is `shockwave.png` in the same folder. A different number of frames, size or speed only needs the constants at the top of `BlackHoleRenderer` changed.
+| Command | Result |
+| --- | --- |
+| `blender --python tools/blender/effects.py -- black_hole --open` | Opens the black hole scene in Blender |
+| `blender --python tools/blender/effects.py -- explosion --open` | Opens the explosion scene in Blender |
+| `blender --background --python tools/blender/effects.py -- explosion --frames 3 11 27 --out preview` | Quickly renders three frames into the folder `preview` |
+| `blender --background --python tools/blender/effects.py -- explosion` | Renders every frame and replaces the texture in the mod |
+
+- Colors, brightness, speed and shape are settings at the top of the script.
+- A supported graphics card is used automatically. On a processor alone the black hole takes hours, because its gravity is made of 96 nested glass shells that bend the light like the real thing.
+- `black_hole.png` has 8 x 4 frames, loops, and shows the black sphere centered at 27.7% of the frame's width. `explosion.png` has 8 x 6 frames and plays once in 5 seconds. Frames are 384 pixels wide, but any size works. The frame counts are also in `BlackHoleRenderer`.
+- To use your own render, replace the picture and keep its layout, with a transparent background.
+- The ring of the explosion is `shockwave.png`, which is not made in Blender.
 
 ## How fields work
 

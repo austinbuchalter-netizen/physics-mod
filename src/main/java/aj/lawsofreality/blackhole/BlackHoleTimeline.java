@@ -11,8 +11,8 @@ public final class BlackHoleTimeline {
 	public static final int FEEDING_TICKS = 240;
 	/** Shrinks to a point before it explodes. */
 	public static final int COLLAPSE_TICKS = 40;
-	/** The explosion's shock wave travels outward. */
-	public static final int BLAST_TICKS = 30;
+	/** The explosion travels outward. It can take longer if the server needs more time to remove the blocks. */
+	public static final int BLAST_TICKS = 100;
 
 	public static final int COLLAPSE_START = FORMING_TICKS + FEEDING_TICKS;
 	public static final int EXPLOSION_TIME = COLLAPSE_START + COLLAPSE_TICKS;
@@ -21,7 +21,7 @@ public final class BlackHoleTimeline {
 	/** Blocks up to this distance are swallowed. */
 	public static final double SWALLOW_RADIUS = 18.0;
 	/** Blocks up to this distance are destroyed by the explosion. */
-	public static final double BLAST_RADIUS = 30.0;
+	public static final double BLAST_RADIUS = 60.0;
 	/** Entities up to this distance are pulled in. */
 	public static final double PULL_RADIUS = 36.0;
 
@@ -64,7 +64,7 @@ public final class BlackHoleTimeline {
 			return SWALLOW_RADIUS;
 		}
 
-		// Equal volume per tick, so the last ticks do not have to destroy far more blocks than the first.
+		// Equal volume per tick: the blast starts fast and slows down, and every tick has the same amount of work.
 		double progress = Math.min(1.0, (age - EXPLOSION_TIME) / BLAST_TICKS);
 		return Math.cbrt(cube(SWALLOW_RADIUS) + (cube(BLAST_RADIUS) - cube(SWALLOW_RADIUS)) * progress);
 	}
