@@ -2,6 +2,7 @@ package aj.lawsofreality.registry;
 
 import aj.lawsofreality.LawsOfReality;
 import aj.lawsofreality.blackhole.BlackHoleEntity;
+import aj.lawsofreality.blackhole.CraterShape;
 import aj.lawsofreality.blackhole.SwallowedBlocksPayload;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -29,5 +30,6 @@ public final class ModEntities {
 
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(SwallowedBlocksPayload.TYPE, SwallowedBlocksPayload.CODEC);
+		CraterShape.prepare();
 	}
 }

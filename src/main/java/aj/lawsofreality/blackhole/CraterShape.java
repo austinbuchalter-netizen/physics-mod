@@ -17,6 +17,10 @@ public final class CraterShape {
 	private CraterShape() {
 	}
 
+	/** Builds the list by loading this class. Done while the game starts, because it would delay the first black hole. */
+	public static void prepare() {
+	}
+
 	/** Number of offsets closer than the given distance. */
 	public static int countWithin(double distance) {
 		int index = Arrays.binarySearch(ENTRIES, (long) (distance * 1000.0) << 32);
