@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "laws-of-reality:block/law_engine_top_on",
+    "bottom": "laws-of-reality:block/machine_casing",
+    "side": "laws-of-reality:block/law_engine_side",
+    "front": "laws-of-reality:block/law_engine_front_on"
+  }
+}

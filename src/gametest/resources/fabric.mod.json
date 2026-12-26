@@ -6,10 +6,12 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"aj.lawsofreality.test.ContentGameTest"
+			"aj.lawsofreality.test.ContentGameTest",
+			"aj.lawsofreality.test.FieldGameTest"
 		],
 		"fabric-client-gametest": [
-			"aj.lawsofreality.test.ContentClientGameTest"
+			"aj.lawsofreality.test.ContentClientGameTest",
+			"aj.lawsofreality.test.FieldPersistenceClientGameTest"
 		]
 	},
 	"depends": {

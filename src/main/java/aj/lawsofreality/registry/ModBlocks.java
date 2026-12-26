@@ -3,7 +3,10 @@ package aj.lawsofreality.registry;
 import java.util.function.Function;
 
 import aj.lawsofreality.LawsOfReality;
+import aj.lawsofreality.block.FieldMachineBlock;
 import aj.lawsofreality.block.LawEngineBlock;
+import aj.lawsofreality.field.LawCategory;
+import aj.lawsofreality.field.PhysicalLaw;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,8 +21,10 @@ import net.minecraft.world.level.material.MapColor;
 
 public final class ModBlocks {
 	public static final Block LAW_ENGINE = registerMachine("law_engine", LawEngineBlock::new);
-	public static final Block GRAVITY_FIELD_GENERATOR = registerMachine("gravity_field_generator", Block::new);
-	public static final Block FRICTION_FIELD_GENERATOR = registerMachine("friction_field_generator", Block::new);
+	public static final Block GRAVITY_FIELD_GENERATOR = registerMachine("gravity_field_generator",
+			properties -> new FieldMachineBlock(PhysicalLaw.in(LawCategory.GRAVITY), properties));
+	public static final Block FRICTION_FIELD_GENERATOR = registerMachine("friction_field_generator",
+			properties -> new FieldMachineBlock(PhysicalLaw.in(LawCategory.FRICTION), properties));
 
 	private ModBlocks() {
 	}
@@ -37,6 +42,7 @@ public final class ModBlocks {
 				.mapColor(MapColor.METAL)
 				.sound(BlockSoundSets.METAL)
 				.strength(4.0F, 6.0F)
+				.lightLevel(state -> state.getValue(FieldMachineBlock.ACTIVE) ? 7 : 0)
 				.requiresCorrectToolForDrops();
 
 		Block block = Registry.register(BuiltInRegistries.BLOCK, id.block(), factory.apply(properties.setId(id.block())));

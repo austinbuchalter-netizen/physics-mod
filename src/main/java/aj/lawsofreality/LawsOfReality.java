@@ -1,5 +1,8 @@
 package aj.lawsofreality;
 
+import aj.lawsofreality.block.entity.FieldMachineBlockEntity;
+import aj.lawsofreality.field.FieldManager;
+import aj.lawsofreality.registry.ModBlockEntities;
 import aj.lawsofreality.registry.ModBlocks;
 import aj.lawsofreality.registry.ModCreativeTabs;
 import aj.lawsofreality.registry.ModItems;
@@ -26,6 +29,9 @@ public class LawsOfReality implements ModInitializer {
 		ModBlocks.initialize();
 		ModItems.initialize();
 		ModCreativeTabs.initialize();
+		ModBlockEntities.initialize();
+		FieldManager.initialize();
+		FieldMachineBlockEntity.registerEvents();
 
 		LOGGER.info("Laws of Reality: common setup complete");
 	}

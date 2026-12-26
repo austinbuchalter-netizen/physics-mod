@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "active=false": {
       "model": "laws-of-reality:block/gravity_field_generator"
+    },
+    "active=true": {
+      "model": "laws-of-reality:block/gravity_field_generator_on"
     }
   }
 }

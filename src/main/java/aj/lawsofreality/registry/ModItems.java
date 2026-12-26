@@ -3,6 +3,7 @@ package aj.lawsofreality.registry;
 import java.util.function.Function;
 
 import aj.lawsofreality.LawsOfReality;
+import aj.lawsofreality.item.PhysicsAnalyzerItem;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,7 +12,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
-	public static final Item PHYSICS_ANALYZER = register("physics_analyzer", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item PHYSICS_ANALYZER = register("physics_analyzer", PhysicsAnalyzerItem::new,
+			new Item.Properties().stacksTo(1));
 
 	private ModItems() {
 	}

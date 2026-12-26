@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "active=false,facing=east": {
       "model": "laws-of-reality:block/law_engine",
       "y": 90
     },
-    "facing=north": {
+    "active=false,facing=north": {
       "model": "laws-of-reality:block/law_engine"
     },
-    "facing=south": {
+    "active=false,facing=south": {
       "model": "laws-of-reality:block/law_engine",
       "y": 180
     },
-    "facing=west": {
+    "active=false,facing=west": {
       "model": "laws-of-reality:block/law_engine",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "laws-of-reality:block/law_engine_on",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "laws-of-reality:block/law_engine_on"
+    },
+    "active=true,facing=south": {
+      "model": "laws-of-reality:block/law_engine_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "laws-of-reality:block/law_engine_on",
       "y": 270
     }
   }

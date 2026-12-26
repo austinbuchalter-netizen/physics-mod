@@ -37,6 +37,16 @@ public class ContentClientGameTest implements FabricClientGameTest {
 			context.waitTicks(220); // the command messages in chat take 10 seconds to fade
 			context.takeScreenshot("machines");
 
+			// Select the analyzer and use it on the switched-on Law Engine.
+			setBlock(world, middle.east(), "gravity_field_generator[active=true]");
+			setBlock(world, middle, "law_engine[facing=north,active=true]");
+			context.waitTicks(220);
+			context.getInput().pressKey(options -> options.keyHotbarSlots[3]);
+			context.waitTick();
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(10);
+			context.takeScreenshot("machines_active");
+
 			// Opening the creative inventory makes the game fill in every creative tab.
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitForScreen(CreativeModeInventoryScreen.class);

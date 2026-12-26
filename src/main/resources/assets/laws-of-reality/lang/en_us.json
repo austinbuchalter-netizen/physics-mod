@@ -3,5 +3,17 @@
   "block.laws-of-reality.gravity_field_generator": "Gravity Field Generator",
   "block.laws-of-reality.friction_field_generator": "Friction Field Generator",
   "item.laws-of-reality.physics_analyzer": "Physics Analyzer",
-  "creativeTab.laws-of-reality": "Laws of Reality"
+  "creativeTab.laws-of-reality": "Laws of Reality",
+  "law.laws-of-reality.gravity_nullification": "Gravity Nullification",
+  "law.laws-of-reality.gravity_inversion": "Gravity Inversion",
+  "law.laws-of-reality.normal_gravity": "Normal Gravity",
+  "law.laws-of-reality.low_friction": "Low Friction",
+  "law.laws-of-reality.high_friction": "High Friction",
+  "message.laws-of-reality.activated": "%s field on",
+  "message.laws-of-reality.deactivated": "%s field off",
+  "message.laws-of-reality.law_selected": "Law: %s",
+  "message.laws-of-reality.analysis": "%s: %s (%s)\nRadius: %s blocks, intensity: %s%%\nEntities inside: %s, overlapping fields: %s",
+  "message.laws-of-reality.state.operating": "operating",
+  "message.laws-of-reality.state.unpowered": "no power",
+  "message.laws-of-reality.state.off": "off"
 }
