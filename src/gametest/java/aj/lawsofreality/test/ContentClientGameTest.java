@@ -34,7 +34,7 @@ public class ContentClientGameTest implements FabricClientGameTest {
 			context.waitFor(client -> client.level.getBlockState(middle).is(ModBlocks.LAW_ENGINE));
 			context.getInput().lookAt(middle);
 			world.getConnection().waitForChunksRender();
-			context.waitTicks(20);
+			context.waitTicks(220); // the command messages in chat take 10 seconds to fade
 			context.takeScreenshot("machines");
 
 			// Opening the creative inventory makes the game fill in every creative tab.
