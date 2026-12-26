@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "claude-physics-mod",
+	"id": "laws-of-reality",
 	"version": "${version}",
 	"name": "Laws of Reality",
 	"description": "Build Law Engines that rewrite gravity and friction, then combine their fields into machines vanilla physics would never allow.",
@@ -8,20 +8,20 @@
 		"Me!"
 	],
 	"license": "CC0-1.0",
-	"icon": "assets/claude-physics-mod/icon.png",
+	"icon": "assets/laws-of-reality/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"aj.modid.ClaudePhysicsMod"
+			"aj.lawsofreality.LawsOfReality"
 		],
 		"client": [
-			"aj.modid.client.ClaudePhysicsModClient"
+			"aj.lawsofreality.client.LawsOfRealityClient"
 		]
 	},
 	"mixins": [
-		"claude-physics-mod.mixins.json",
+		"laws-of-reality.mixins.json",
 		{
-			"config": "claude-physics-mod.client.mixins.json",
+			"config": "laws-of-reality.client.mixins.json",
 			"environment": "client"
 		}
 	],

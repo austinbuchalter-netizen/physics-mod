@@ -13,4 +13,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = "claude-physics-mod"
+rootProject.name = "laws-of-reality"

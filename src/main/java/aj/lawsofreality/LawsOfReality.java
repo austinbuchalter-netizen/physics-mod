@@ -1,4 +1,4 @@
-package aj.modid;
+package aj.lawsofreality;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -11,9 +11,9 @@ import org.slf4j.LoggerFactory;
  * Common entrypoint for Laws of Reality. Runs on both the client and the dedicated server,
  * so nothing here may reference client-only classes.
  */
-public class ClaudePhysicsMod implements ModInitializer {
+public class LawsOfReality implements ModInitializer {
 	/** Namespace for every registered ID. It is written into saved worlds, so it must not change after release. */
-	public static final String MOD_ID = "claude-physics-mod";
+	public static final String MOD_ID = "laws-of-reality";
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
