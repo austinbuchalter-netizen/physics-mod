@@ -53,8 +53,8 @@ public class ContentClientGameTest implements FabricClientGameTest {
 			int entries = context.computeOnClient(client ->
 					BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ModCreativeTabs.MAIN).getDisplayItems().size());
 
-			if (entries != 4) {
-				throw new AssertionError("Expected 4 items in the Laws of Reality creative tab but found " + entries);
+			if (entries != 5) {
+				throw new AssertionError("Expected 5 items in the Laws of Reality creative tab but found " + entries);
 			}
 
 			context.setScreen(() -> null);

@@ -23,5 +23,10 @@
   "gui.laws-of-reality.turn_off": "Turn off",
   "gui.laws-of-reality.needs_fuel": "Needs fuel",
   "gui.laws-of-reality.running": "Runs for %s",
-  "gui.laws-of-reality.ready": "Ready: %s"
+  "gui.laws-of-reality.ready": "Ready: %s",
+  "block.laws-of-reality.black_hole": "Black Hole",
+  "entity.laws-of-reality.black_hole": "Black Hole",
+  "death.attack.laws-of-reality.black_hole": "%1$s was pulled into a black hole",
+  "death.attack.laws-of-reality.black_hole.player": "%1$s was pulled into a black hole while fighting %2$s",
+  "message.laws-of-reality.black_hole_disabled": "Explosions are switched off in this world"
 }

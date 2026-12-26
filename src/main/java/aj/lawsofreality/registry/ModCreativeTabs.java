@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
 					output.accept(ModBlocks.GRAVITY_FIELD_GENERATOR);
 					output.accept(ModBlocks.FRICTION_FIELD_GENERATOR);
 					output.accept(ModItems.PHYSICS_ANALYZER);
+					output.accept(ModBlocks.BLACK_HOLE);
 				})
 				.build());
 	}

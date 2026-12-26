@@ -3,6 +3,7 @@
   "values": [
     "laws-of-reality:law_engine",
     "laws-of-reality:gravity_field_generator",
-    "laws-of-reality:friction_field_generator"
+    "laws-of-reality:friction_field_generator",
+    "laws-of-reality:black_hole"
   ]
 }

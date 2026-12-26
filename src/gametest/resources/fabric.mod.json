@@ -9,6 +9,7 @@
 			"aj.lawsofreality.test.ContentGameTest",
 			"aj.lawsofreality.test.FieldGameTest",
 			"aj.lawsofreality.test.EnergyGameTest",
+			"aj.lawsofreality.test.BlackHoleGameTest",
 			"aj.lawsofreality.test.GravityGameTest",
 			"aj.lawsofreality.test.FrictionGameTest"
 		],
@@ -16,6 +17,7 @@
 			"aj.lawsofreality.test.ContentClientGameTest",
 			"aj.lawsofreality.test.FieldPersistenceClientGameTest",
 			"aj.lawsofreality.test.MenuClientGameTest",
+			"aj.lawsofreality.test.BlackHoleClientGameTest",
 			"aj.lawsofreality.test.GravityClientGameTest",
 			"aj.lawsofreality.test.FrictionClientGameTest"
 		]

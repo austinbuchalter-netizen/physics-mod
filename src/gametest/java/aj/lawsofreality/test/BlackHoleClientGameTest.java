@@ -1,0 +1,152 @@
+package aj.lawsofreality.test;
+
+import java.util.concurrent.atomic.AtomicLong;
+
+import aj.lawsofreality.blackhole.BlackHoleEntity;
+import aj.lawsofreality.blackhole.BlackHoleTimeline;
+import aj.lawsofreality.registry.ModEntities;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Lights real black holes in a world of their own and watches everything they do. */
+public class BlackHoleClientGameTest implements FabricClientGameTest {
+	private static final AtomicLong TICK_START = new AtomicLong();
+	private static final AtomicLong SLOWEST_TICK = new AtomicLong();
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		ServerTickEvents.START_SERVER_TICK.register(_ -> TICK_START.set(System.nanoTime()));
+		ServerTickEvents.END_SERVER_TICK.register(_ -> SLOWEST_TICK.accumulateAndGet(System.nanoTime() - TICK_START.get(), Math::max));
+		TestWorldSave save;
+
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			save = world.getWorldSave();
+			watchOneFromAfar(context, world);
+			standTooClose(context, world);
+			// Leave one running, to be continued after reloading the world.
+			world.getServer().runCommand("gamemode creative @a");
+			world.getServer().runCommand("tp @a 1000 -60 1000 0 0");
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> BlackHoleEntity.create(server.overworld(), new BlockPos(1000, -40, 1040)));
+			context.waitTicks(60);
+			check(age(world) >= 50, "The black hole should be growing before the world closes");
+		}
+
+		try (TestSingleplayerContext world = save.open()) {
+			context.waitTicks(20);
+			int age = age(world);
+			check(age >= 50 && age < BlackHoleTimeline.COLLAPSE_START, "The black hole should continue where it was but its age is " + age);
+			context.waitTicks(BlackHoleTimeline.END);
+			check(age(world) == -1, "The black hole should finish after reloading");
+		}
+	}
+
+	private static void watchOneFromAfar(ClientGameTestContext context, TestSingleplayerContext world) {
+		BlockPos start = context.computeOnClient(client -> client.player.blockPosition());
+		BlockPos hole = start.offset(0, 2, 44);
+		buildScenery(world, hole);
+		context.getInput().lookAt(0, 0);
+		context.waitTicks(40);
+		int bedrock = world.getServer().computeOnServer(server -> count(server.overworld(), hole, 34, Blocks.BEDROCK.defaultBlockState()));
+		SLOWEST_TICK.set(0);
+		world.getServer().runCommand("setblock %d %d %d laws-of-reality:black_hole".formatted(hole.getX(), hole.getY(), hole.getZ()));
+		world.getServer().runCommand("setblock %d %d %d redstone_block".formatted(hole.getX() + 1, hole.getY(), hole.getZ()));
+
+		screenshotAt(context, world, 38, "black_hole_1_forming");
+		screenshotAt(context, world, 150, "black_hole_2_feeding");
+		screenshotAt(context, world, 278, "black_hole_3_full");
+		screenshotAt(context, world, 312, "black_hole_4_collapse");
+		System.out.println("Black hole: slowest tick while swallowing was " + SLOWEST_TICK.getAndSet(0) / 1_000_000 + " ms");
+		screenshotAt(context, world, 328, "black_hole_5_explosion");
+		context.waitFor(client -> true);
+		world.getServer().waitFor(server -> age(server) == -1);
+		System.out.println("Black hole: slowest tick while exploding was " + SLOWEST_TICK.get() / 1_000_000 + " ms");
+		context.waitTicks(100);
+		context.takeScreenshot("black_hole_6_crater");
+
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			check(count(level, hole, 26, null) == 0, "Everything within 26 blocks should be gone except bedrock");
+			check(count(level, hole, 34, Blocks.BEDROCK.defaultBlockState()) == bedrock, "All bedrock should survive");
+			check(level.getBlockState(hole.offset(36, -3, 0)).is(Blocks.GRASS_BLOCK), "The ground 36 blocks away should be untouched");
+			check(level.getEntities(EntityTypes.PIG, _ -> true).isEmpty(), "The pigs should have been swallowed");
+			check(level.getEntities(EntityTypes.ITEM, _ -> true).isEmpty(), "Nothing should have dropped");
+		});
+		check(context.computeOnClient(client -> client.player.getHealth()) == 20.0F, "A player 44 blocks away should be unharmed");
+	}
+
+	private static void standTooClose(ClientGameTestContext context, TestSingleplayerContext world) {
+		world.getServer().runCommand("tp @a 500 -60 500 0 0");
+		context.waitTicks(40);
+		world.getServer().runOnServer(server -> BlackHoleEntity.create(server.overworld(), new BlockPos(500, -57, 514)));
+		int ticks = context.waitFor(client -> client.player.isDeadOrDying(), 400);
+		System.out.println("Black hole: a player 14 blocks away survived for " + ticks + " ticks");
+		check(ticks > 40 && ticks < BlackHoleTimeline.EXPLOSION_TIME, "The player should be pulled in, not blown up, but died after " + ticks);
+		context.waitTicks(5);
+		context.takeScreenshot("black_hole_7_death");
+		context.runOnClient(client -> client.player.respawn());
+		world.getServer().waitFor(server -> age(server) == -1, 400);
+		context.waitTicks(20);
+	}
+
+	private static void buildScenery(TestSingleplayerContext world, BlockPos hole) {
+		String[] commands = {
+				"fill ~-9 ~-2 ~-4 ~-4 ~2 ~2 oak_planks hollow", "fill ~-8 ~3 ~-3 ~-5 ~3 ~1 bricks", "setblock ~-6 ~0 ~-4 glass",
+				"fill ~6 ~-2 ~-2 ~8 ~6 ~0 stone_bricks", "fill ~7 ~7 ~-1 ~7 ~8 ~-1 gold_block",
+				"fill ~-3 ~-3 ~-12 ~3 ~-3 ~-9 water", "setblock ~5 ~-2 ~-6 obsidian", "setblock ~4 ~-2 ~-8 bedrock",
+				"setblock ~-6 ~-1 ~-1 chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:64}]}",
+				"summon pig ~2 ~-2 ~-7", "summon pig ~-2 ~-2 ~-8", "summon item ~1 ~-2 ~-6 {Item:{id:\"minecraft:emerald\",count:1}}"};
+
+		for (String command : commands) {
+			world.getServer().runCommand("execute positioned %d %d %d run %s".formatted(hole.getX(), hole.getY(), hole.getZ(), command));
+		}
+	}
+
+	private static void screenshotAt(ClientGameTestContext context, TestSingleplayerContext world, int age, String name) {
+		world.getServer().waitFor(server -> age(server) >= age, 400);
+		context.takeScreenshot(name);
+	}
+
+	/** Blocks of this kind within a sphere, or all blocks except air and bedrock if the kind is null. */
+	private static int count(ServerLevel level, BlockPos center, int radius, BlockState kind) {
+		int count = 0;
+
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+			if (pos.distSqr(center) <= radius * radius && !level.isOutsideBuildHeight(pos)) {
+				BlockState state = level.getBlockState(pos);
+
+				if (kind == null ? !state.isAir() && !state.is(Blocks.BEDROCK) : state == kind) {
+					count++;
+				}
+			}
+		}
+
+		return count;
+	}
+
+	private static int age(TestSingleplayerContext world) {
+		return world.getServer().computeOnServer(BlackHoleClientGameTest::age);
+	}
+
+	/** Age of the only black hole, or -1 if there is none. */
+	private static int age(MinecraftServer server) {
+		return server.overworld().getEntities(ModEntities.BLACK_HOLE, _ -> true).stream().mapToInt(BlackHoleEntity::age).findFirst().orElse(-1);
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) {
+			throw new AssertionError(message);
+		}
+	}
+}
