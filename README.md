@@ -43,8 +43,9 @@ When the client starts, the log should contain both of these lines:
 | Gravity Field Generator | iron ingot, phantom membrane, iron ingot / phantom membrane, amethyst block, phantom membrane / iron ingot, redstone block, iron ingot |
 | Friction Field Generator | iron ingot, packed ice, iron ingot / slimeball, amethyst block, slimeball / iron ingot, redstone block, iron ingot |
 | Physics Analyzer | empty, amethyst shard, empty / copper ingot, glass pane, copper ingot / copper ingot, redstone dust, copper ingot |
+| Black Hole | crying obsidian, ender eye, crying obsidian / ender eye, nether star, ender eye / crying obsidian, ender eye, crying obsidian |
 
-The three machines need an iron pickaxe or better to drop.
+The three machines need an iron pickaxe or better to drop, and the Black Hole needs a diamond one.
 
 ## Using machines
 
@@ -107,6 +108,38 @@ Limitations that come from Minecraft's engine:
 - Friction works on the ground and in the air, but not while swimming, gliding or flying in creative mode.
 - Low friction also gives less grip, as vanilla ice does. That keeps the top speed limited.
 - Low friction never slows something that is already more slippery, and high friction never loosens something that already sticks.
+
+## Black hole
+
+**This destroys everything around it and cannot be undone. Back up a world before trying it.**
+
+Placing the block is safe. Light it with flint and steel, a fire charge or redstone, like TNT. The whole event takes about 18 seconds:
+
+| Time | What happens |
+| --- | --- |
+| 0 to 2 s | It forms and starts to pull entities within 36 blocks |
+| 2 to 14 s | It swallows every block within about 18 blocks, from the inside out |
+| 14 to 16 s | It collapses to a point |
+| 16 to 17.5 s | It explodes and leaves a crater with a radius of about 30 blocks. Entities up to 40 blocks away can be hurt |
+
+- Swallowed blocks and the contents of chests are gone. Nothing drops.
+- Bedrock and other blocks that cannot be broken in survival mode stay. Data packs can protect more blocks with the tag `laws-of-reality:black_hole_immune`.
+- Mobs and players who reach the center are crushed. Creative players who are flying are not pulled.
+- It cannot be lit when the game rule that lets TNT explode is off.
+- It stops while its chunk is unloaded and continues when the chunk loads again.
+- Radii, times and pull strength are constants in `BlackHoleTimeline`.
+
+### Replacing the animation
+
+The black hole is a picture that always faces the player and plays frames from one image:
+`src/main/resources/assets/laws-of-reality/textures/entity/black_hole.png`. The included one is a placeholder. To use a Blender render, replace the file and keep this layout:
+
+- 2048 x 1024 pixels, PNG with a transparent background (in Blender: Render > Film > Transparent)
+- 32 square frames of 256 x 256 pixels, 8 per row, left to right and top to bottom
+- The black sphere is centered and 27.7% of the frame's width
+- The last frame leads back into the first. The loop takes 2 seconds, which is 16 frames per second
+
+The game grows and shrinks the picture itself, so the render only needs the steady, spinning black hole. The explosion's ring is `shockwave.png` in the same folder. A different number of frames, size or speed only needs the constants at the top of `BlackHoleRenderer` changed.
 
 ## How fields work
 

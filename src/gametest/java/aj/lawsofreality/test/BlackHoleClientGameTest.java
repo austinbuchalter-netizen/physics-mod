@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,6 +35,7 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 			save = world.getWorldSave();
 			watchOneFromAfar(context, world);
 			standTooClose(context, world);
+			swallowSolidGround(context, world);
 			// Leave one running, to be continued after reloading the world.
 			world.getServer().runCommand("gamemode creative @a");
 			world.getServer().runCommand("tp @a 1000 -60 1000 0 0");
@@ -69,7 +71,6 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		screenshotAt(context, world, 312, "black_hole_4_collapse");
 		System.out.println("Black hole: slowest tick while swallowing was " + SLOWEST_TICK.getAndSet(0) / 1_000_000 + " ms");
 		screenshotAt(context, world, 328, "black_hole_5_explosion");
-		context.waitFor(client -> true);
 		world.getServer().waitFor(server -> age(server) == -1);
 		System.out.println("Black hole: slowest tick while exploding was " + SLOWEST_TICK.get() / 1_000_000 + " ms");
 		context.waitTicks(100);
@@ -98,6 +99,38 @@ public class BlackHoleClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.player.respawn());
 		world.getServer().waitFor(server -> age(server) == -1, 400);
 		context.waitTicks(20);
+	}
+
+	/** Deep, solid ground is the most work a black hole can have, so this shows whether the server keeps up. */
+	private static void swallowSolidGround(ClientGameTestContext context, TestSingleplayerContext world) {
+		BlockPos hole = new BlockPos(-500, 0, -500);
+		world.getServer().runCommand("gamemode spectator @a");
+		world.getServer().runCommand("tp @a -500 13 -530 0 20");
+		context.waitTicks(100);
+		world.getServer().runOnServer(server -> {
+			for (BlockPos pos : BlockPos.betweenClosed(hole.offset(-40, -40, -40), hole.offset(40, -2, 40))) {
+				BlockState state = (pos.getY() == -2 ? Blocks.GRASS_BLOCK : pos.getY() > -6 ? Blocks.DIRT : Blocks.STONE).defaultBlockState();
+				server.overworld().setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+		});
+
+		for (String tree : new String[] {"oak -508 -1 -494", "oak -490 -1 -492", "birch -495 -1 -508", "birch -510 -1 -505", "oak -486 -1 -503", "oak -500 -1 -488"}) {
+			world.getServer().runCommand("place feature minecraft:" + tree);
+		}
+
+		context.waitTicks(100);
+		SLOWEST_TICK.set(0);
+		world.getServer().runOnServer(server -> BlackHoleEntity.create(server.overworld(), hole));
+		screenshotAt(context, world, 130, "black_hole_8_ground");
+		screenshotAt(context, world, 270, "black_hole_9_ground_full");
+		world.getServer().waitFor(server -> age(server) >= BlackHoleTimeline.EXPLOSION_TIME - 1, 400);
+		long swallowing = SLOWEST_TICK.getAndSet(0) / 1_000_000;
+		world.getServer().waitFor(server -> age(server) == -1, 400);
+		long exploding = SLOWEST_TICK.get() / 1_000_000;
+		System.out.println("Black hole: in solid ground the slowest tick was " + swallowing + " ms while swallowing and " + exploding + " ms while exploding");
+		context.waitTicks(200);
+		context.takeScreenshot("black_hole_10_ground_crater");
+		check(swallowing < 250 && exploding < 250, "The server should not freeze");
 	}
 
 	private static void buildScenery(TestSingleplayerContext world, BlockPos hole) {
