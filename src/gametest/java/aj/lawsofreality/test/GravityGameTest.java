@@ -41,7 +41,7 @@ public class GravityGameTest {
 		});
 		helper.runAfterDelay(250, () -> {
 			for (Entity entity : List.of(pig, item)) {
-				helper.assertValueInBetween(height(helper, entity), 4.5, 6.5, "resting height of " + entity);
+				helper.assertValueInBetween(4.5, height(helper, entity), 6.5, "resting height of " + entity);
 				helper.assertTrue(Math.abs(entity.getDeltaMovement().y) < 0.02, entity + " should have stopped");
 			}
 
@@ -60,15 +60,15 @@ public class GravityGameTest {
 		helper.runAfterDelay(60, () -> {
 			for (Entity entity : List.of(pig, item)) {
 				double top = height(helper, entity) + entity.getBbHeight();
-				helper.assertValueInBetween(top, 4.9, 5.001, "top of " + entity + " against the ceiling at 5");
+				helper.assertValueInBetween(4.9, top, 5.001, "top of " + entity + " against the ceiling at 5");
 				helper.assertTrue(Math.abs(entity.getDeltaMovement().y) < 0.2, entity + " should not build up speed against the ceiling");
 			}
 
 			machine.setActive(false);
 		});
 		helper.runAfterDelay(120, () -> {
-			helper.assertValueInBetween(height(helper, pig), 1.99, 2.01, "height of the pig after switching off");
-			helper.assertValueInBetween(height(helper, item), 1.99, 2.01, "height of the item after switching off");
+			helper.assertValueInBetween(1.99, height(helper, pig), 2.01, "height of the pig after switching off");
+			helper.assertValueInBetween(1.99, height(helper, item), 2.01, "height of the item after switching off");
 			helper.assertValueEqual(pig.getMaxHealth(), pig.getHealth(), "health of the pig after a short fall");
 			finish(helper);
 		});
@@ -80,8 +80,8 @@ public class GravityGameTest {
 		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.5, 4, 4.5));
 		ItemEntity item = helper.spawnItem(Items.DIAMOND, new Vec3(2.5, 3, 4.5));
 		helper.runAfterDelay(60, () -> {
-			helper.assertValueInBetween(height(helper, pig), 3.99, 4.01, "height of the pig");
-			helper.assertValueInBetween(height(helper, item), 2.99, 3.01, "height of the item");
+			helper.assertValueInBetween(3.99, height(helper, pig), 4.01, "height of the pig");
+			helper.assertValueInBetween(2.99, height(helper, item), 3.01, "height of the item");
 			finish(helper);
 		});
 	}
@@ -115,7 +115,7 @@ public class GravityGameTest {
 		Pig outside = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.5, 5, 4.5));
 		Pig inside = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.5, 2, 4.5));
 		Entity arrow = helper.spawn(EntityTypes.ARROW, new Vec3(4.5, 2, 4.5));
-		helper.assertValueInBetween(outside.getGravity(), PIG_GRAVITY - 1e-6, PIG_GRAVITY + 1e-6, "gravity outside");
+		helper.assertValueInBetween(PIG_GRAVITY - 1e-6, outside.getGravity(), PIG_GRAVITY + 1e-6, "gravity outside");
 		helper.assertTrue(inside.getGravity() < 0, "Gravity should be inverted inside but was " + inside.getGravity());
 		helper.assertTrue(arrow.getGravity() > 0, "Arrows are not supported and should keep their gravity");
 		finish(helper);
@@ -128,13 +128,13 @@ public class GravityGameTest {
 
 		machine(helper, MACHINE, PhysicalLaw.GRAVITY_INVERSION, 5, 100);
 		machine(helper, other, PhysicalLaw.NORMAL_GRAVITY, 5, 100);
-		helper.assertValueInBetween(EntityPhysics.gravityMultiplier(pig), -1e-9, 1e-9, "inverted and normal gravity");
+		helper.assertValueInBetween(-1e-9, EntityPhysics.gravityMultiplier(pig), 1e-9, "inverted and normal gravity");
 		helper.setBlock(MACHINE, Blocks.AIR);
 		helper.setBlock(other, Blocks.AIR);
 
 		machine(helper, other, PhysicalLaw.NORMAL_GRAVITY, 5, 100);
 		machine(helper, MACHINE, PhysicalLaw.GRAVITY_NULLIFICATION, 5, 100);
-		helper.assertValueInBetween(EntityPhysics.gravityMultiplier(pig), 0.5 - 1e-9, 0.5 + 1e-9, "normal gravity and nullification");
+		helper.assertValueInBetween(0.5 - 1e-9, EntityPhysics.gravityMultiplier(pig), 0.5 + 1e-9, "normal gravity and nullification");
 		helper.setBlock(other, Blocks.AIR);
 		finish(helper);
 	}
