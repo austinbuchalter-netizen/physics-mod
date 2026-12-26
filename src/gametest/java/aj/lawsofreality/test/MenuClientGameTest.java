@@ -5,6 +5,8 @@ import aj.lawsofreality.client.screen.FieldMachineScreen;
 import aj.lawsofreality.field.PhysicalLaw;
 import aj.lawsofreality.registry.ModBlocks;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -13,7 +15,7 @@ import net.minecraft.core.BlockPos;
 
 /** Opens the real menu and uses it with the mouse, then checks what the server did. */
 public class MenuClientGameTest implements FabricClientGameTest {
-	private static final int LEFT_BUTTON = 0;
+	private static final int LEFT_BUTTON = InputConstants.MOUSE_BUTTON_LEFT;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
