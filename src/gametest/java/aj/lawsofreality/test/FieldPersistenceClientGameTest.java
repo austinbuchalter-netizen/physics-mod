@@ -43,13 +43,24 @@ public class FieldPersistenceClientGameTest implements FabricClientGameTest {
 
 			// Stay at ground level: a player who dies from the fall would no longer load chunks.
 			world.getServer().runCommand("tp @a 5000 %d 5000".formatted(saved.source().getY()));
-			world.getServer().waitFor(server -> FieldManager.get(server.overworld()).all().isEmpty(), CHUNK_TIMEOUT_TICKS);
+			world.getServer().waitFor(server -> {
+				finishUnloadingChunks(server);
+				return FieldManager.get(server.overworld()).all().isEmpty();
+			}, CHUNK_TIMEOUT_TICKS);
 
 			BlockPos pos = saved.source();
 			world.getServer().runCommand("tp @a %d %d %d".formatted(pos.getX(), pos.getY(), pos.getZ() - 3));
 			world.getServer().waitFor(server -> !operatingFields(server).isEmpty(), CHUNK_TIMEOUT_TICKS);
 			assertSame(saved, onlyOperatingField(world), "unloading and reloading the chunk");
 		}
+	}
+
+	/**
+	 * The game finishes unloading chunks only when a tick has time to spare. Client game tests run ticks back to back and
+	 * never have any, so this gives the chunk system one update with spare time, as it gets on a normal server.
+	 */
+	private static void finishUnloadingChunks(MinecraftServer server) {
+		server.overworld().getChunkSource().tick(() -> true, false);
 	}
 
 	private static List<PhysicsField> operatingFields(MinecraftServer server) {
