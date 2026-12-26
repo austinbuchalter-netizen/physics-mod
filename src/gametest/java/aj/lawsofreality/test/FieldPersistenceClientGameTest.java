@@ -41,11 +41,12 @@ public class FieldPersistenceClientGameTest implements FabricClientGameTest {
 			world.getServer().waitFor(server -> !operatingFields(server).isEmpty(), CHUNK_TIMEOUT_TICKS);
 			assertSame(saved, onlyOperatingField(world), "reopening the world");
 
-			world.getServer().runCommand("tp @a 5000 100 5000");
+			// Stay at ground level: a player who dies from the fall would no longer load chunks.
+			world.getServer().runCommand("tp @a 5000 %d 5000".formatted(saved.source().getY()));
 			world.getServer().waitFor(server -> FieldManager.get(server.overworld()).all().isEmpty(), CHUNK_TIMEOUT_TICKS);
 
 			BlockPos pos = saved.source();
-			world.getServer().runCommand("tp @a %d %d %d".formatted(pos.getX(), pos.getY() + 2, pos.getZ()));
+			world.getServer().runCommand("tp @a %d %d %d".formatted(pos.getX(), pos.getY(), pos.getZ() - 3));
 			world.getServer().waitFor(server -> !operatingFields(server).isEmpty(), CHUNK_TIMEOUT_TICKS);
 			assertSame(saved, onlyOperatingField(world), "unloading and reloading the chunk");
 		}
