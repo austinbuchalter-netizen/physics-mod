@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "laws-of-reality:block/law_engine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "laws-of-reality:block/law_engine"
+    },
+    "facing=south": {
+      "model": "laws-of-reality:block/law_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "laws-of-reality:block/law_engine",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "M": "minecraft:phantom_membrane",
+    "A": "minecraft:amethyst_block",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "IMI",
+    "MAM",
+    "IRI"
+  ],
+  "result": {
+    "id": "laws-of-reality:gravity_field_generator"
+  }
+}

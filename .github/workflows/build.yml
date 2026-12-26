@@ -28,3 +28,30 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+
+  client-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: install virtual display and software graphics driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - name: run client game tests
+        run: |
+          chmod +x ./gradlew
+          xvfb-run -a -s "-screen 0 1280x1024x24" ./gradlew runClientGameTest
+      - name: upload screenshots and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-test
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/latest.log

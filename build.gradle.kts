@@ -22,6 +22,16 @@ loom {
 	}
 }
 
+// In-game tests. "build" runs the server tests; "runClientGameTest" opens a real client and takes screenshots.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "laws-of-reality-test"
+		enableGameTests = true
+		enableClientGameTests = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")

@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "laws-of-reality-test",
+	"version": "1.0.0",
+	"name": "Laws of Reality tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"aj.lawsofreality.test.ContentGameTest"
+		],
+		"fabric-client-gametest": [
+			"aj.lawsofreality.test.ContentClientGameTest"
+		]
+	},
+	"depends": {
+		"laws-of-reality": "*"
+	}
+}

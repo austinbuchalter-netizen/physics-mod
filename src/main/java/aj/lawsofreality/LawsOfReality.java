@@ -1,5 +1,9 @@
 package aj.lawsofreality;
 
+import aj.lawsofreality.registry.ModBlocks;
+import aj.lawsofreality.registry.ModCreativeTabs;
+import aj.lawsofreality.registry.ModItems;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -19,6 +23,10 @@ public class LawsOfReality implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModBlocks.initialize();
+		ModItems.initialize();
+		ModCreativeTabs.initialize();
+
 		LOGGER.info("Laws of Reality: common setup complete");
 	}
 

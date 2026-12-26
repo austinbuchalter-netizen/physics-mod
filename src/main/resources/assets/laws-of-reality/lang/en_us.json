@@ -1,0 +1,7 @@
+{
+  "block.laws-of-reality.law_engine": "Law Engine",
+  "block.laws-of-reality.gravity_field_generator": "Gravity Field Generator",
+  "block.laws-of-reality.friction_field_generator": "Friction Field Generator",
+  "item.laws-of-reality.physics_analyzer": "Physics Analyzer",
+  "creativeTab.laws-of-reality": "Laws of Reality"
+}

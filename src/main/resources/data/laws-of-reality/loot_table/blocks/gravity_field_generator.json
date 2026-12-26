@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "laws-of-reality:gravity_field_generator"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "laws-of-reality:blocks/gravity_field_generator"
+}

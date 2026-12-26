@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "laws-of-reality:block/friction_field_generator_top",
+    "bottom": "laws-of-reality:block/machine_casing",
+    "side": "laws-of-reality:block/friction_field_generator_side"
+  }
+}
