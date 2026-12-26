@@ -123,6 +123,24 @@ public class EnergyGameTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void shiftClickingMovesOnlyFuel(GameTestHelper helper) {
+		FieldMachineBlockEntity machine = place(helper, ModBlocks.LAW_ENGINE);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.getInventory().setItem(0, new ItemStack(Items.COAL, 10));
+		player.getInventory().setItem(1, new ItemStack(Items.DIRT, 10));
+		FieldMachineMenu menu = (FieldMachineMenu) machine.createMenu(1, player.getInventory(), player);
+		// Menu slots: the fuel slot, 27 inventory slots, then the hotbar.
+		menu.quickMoveStack(player, 28);
+		menu.quickMoveStack(player, 29);
+		helper.assertTrue(machine.getItem(0).is(Items.COAL) && machine.getItem(0).getCount() == 10, "The coal should move into the machine");
+		helper.assertTrue(player.getInventory().getItem(1).is(Items.DIRT), "The dirt should stay");
+		menu.quickMoveStack(player, 0);
+		helper.assertTrue(machine.isEmpty(), "The coal should move back out");
+		helper.assertValueEqual(10, player.getInventory().countItem(Items.COAL), "coal in the inventory");
+		finish(helper);
+	}
+
 	private static FieldMachineBlockEntity place(GameTestHelper helper, Block block) {
 		helper.setBlock(MACHINE, block);
 		return helper.getBlockEntity(MACHINE, FieldMachineBlockEntity.class);

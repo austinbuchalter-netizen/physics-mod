@@ -35,10 +35,9 @@ public class MenuClientGameTest implements FabricClientGameTest {
 			click(context, 88, 27);
 			click(context, 88, 48);
 			click(context, 88, 69);
-			// Shift-click the redstone in the first hotbar slot, then switch on.
-			context.getInput().holdShift();
+			// Carry the redstone from the first hotbar slot to the fuel slot, then switch on.
 			click(context, 16, 184);
-			context.getInput().releaseShift();
+			click(context, 16, 92);
 			click(context, 143, 92);
 			context.waitTicks(10);
 			context.getInput().setCursorPos(5, 5);
