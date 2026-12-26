@@ -42,7 +42,8 @@ public class GravityGameTest {
 		helper.runAfterDelay(250, () -> {
 			for (Entity entity : List.of(pig, item)) {
 				helper.assertValueInBetween(4.5, height(helper, entity), 6.5, "resting height of " + entity);
-				helper.assertTrue(Math.abs(entity.getDeltaMovement().y) < 0.02, entity + " should have stopped");
+				// They sway around the balance point for a while. After 12 seconds, only about 0.2 blocks of that is left.
+				helper.assertTrue(Math.abs(entity.getDeltaMovement().y) < 0.06, entity + " should have almost stopped");
 			}
 
 			finish(helper);

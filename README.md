@@ -67,7 +67,7 @@ Until the settings screen exists, operators can set the radius (1 to 32) and int
 | Normal Gravity | Vanilla gravity. Weakens other gravity fields that overlap it. |
 
 - Fields act on players, mobs and dropped items. Arrows, boats, minecarts, falling blocks and other entities are not affected.
-- A field fades out over its last 2 blocks. In an inverted field, things rise until gravity balances, about 1 block below the top.
+- A field fades out over its last 2 blocks. In an inverted field, things rise until gravity balances, about 1 block below the top. They sway around that point and come to rest within about 30 seconds.
 - **Overlap rule:** every field pulls gravity toward its own target (nullified 0, inverted -1, normal 1), weighted by its strength at that spot. If the strengths add up to less than 100%, vanilla gravity fills the rest; otherwise the result is their weighted average. Stacking fields never goes past normal or fully inverted gravity.
 - Rising by inverted gravity stops accelerating at 0.8 blocks per tick, and air drag holds it to about 13 blocks per second.
 - Fall distance only builds up in proportion to the remaining gravity, and being lifted resets it. Distance fallen before entering a field still counts.
