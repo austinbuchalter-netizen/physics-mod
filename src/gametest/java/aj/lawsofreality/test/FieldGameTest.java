@@ -74,6 +74,7 @@ public class FieldGameTest {
 		FieldMachineBlockEntity replaced = activeMachine(helper, MACHINE, ModBlocks.LAW_ENGINE);
 		helper.setBlock(MACHINE, ModBlocks.FRICTION_FIELD_GENERATOR);
 		assertGone(helper, replaced, "Replacing a machine with another one");
+		helper.setBlock(MACHINE, Blocks.AIR);
 		helper.succeed();
 	}
 
@@ -92,6 +93,7 @@ public class FieldGameTest {
 		FieldManager manager = FieldManager.get(helper.getLevel());
 		helper.assertTrue(manager.fieldsAt(inside.position()).contains(machine.field()), "The field should be found from the pig inside");
 		helper.assertFalse(manager.fieldsAt(corner.position()).contains(machine.field()), "The field should not reach the pig outside");
+		helper.setBlock(MACHINE, Blocks.AIR);
 		helper.succeed();
 	}
 
@@ -111,6 +113,7 @@ public class FieldGameTest {
 		helper.assertValueEqual(PhysicalLaw.LOW_FRICTION, field.law(), "law after an invalid edit");
 		helper.assertValueEqual(PhysicsField.MAX_RADIUS, field.radius(), "radius after an invalid edit");
 		helper.assertValueEqual(PhysicsField.MIN_INTENSITY, field.intensity(), "intensity after an invalid edit");
+		helper.setBlock(MACHINE, Blocks.AIR);
 		helper.succeed();
 	}
 
@@ -129,6 +132,8 @@ public class FieldGameTest {
 		helper.assertFalse(first.id().equals(second.id()), "A copied machine needs its own field ID");
 		helper.assertValueEqual(70, second.intensity(), "copied intensity");
 		helper.assertTrue(FieldManager.get(helper.getLevel()).overlapping(first).contains(second), "The two fields should overlap");
+		helper.setBlock(MACHINE, Blocks.AIR);
+		helper.setBlock(MACHINE.east(3), Blocks.AIR);
 		helper.succeed();
 	}
 

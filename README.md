@@ -2,7 +2,7 @@
 
 A Fabric mod about bending gravity and friction with configurable physics fields.
 
-Status: Milestone 3 (field system). Machines create real, saved fields, but fields do not affect movement yet.
+Status: Milestone 4 (gravity). Gravity fields work. Friction fields can be switched on but do nothing yet.
 
 ## Requirements
 
@@ -58,11 +58,32 @@ Until the settings screen exists, operators can set the radius (1 to 32) and int
 
     /data merge block <x> <y> <z> {radius:12,intensity:50}
 
+## Gravity
+
+| Law | Effect at 100% intensity |
+| --- | --- |
+| Gravity Nullification | No gravity. At 50%, half gravity. |
+| Gravity Inversion | Gravity pulls up. At 50%, it cancels out; below that, it only weakens gravity. |
+| Normal Gravity | Vanilla gravity. Weakens other gravity fields that overlap it. |
+
+- Fields act on players, mobs and dropped items. Arrows, boats, minecarts, falling blocks and other entities are not affected.
+- A field fades out over its last 2 blocks. In an inverted field, things rise until gravity balances, about 1 block below the top.
+- **Overlap rule:** every field pulls gravity toward its own target (nullified 0, inverted -1, normal 1), weighted by its strength at that spot. If the strengths add up to less than 100%, vanilla gravity fills the rest; otherwise the result is their weighted average. Stacking fields never goes past normal or fully inverted gravity.
+- Rising by inverted gravity stops accelerating at 0.8 blocks per tick, and air drag holds it to about 13 blocks per second.
+- Fall distance only builds up in proportion to the remaining gravity, and being lifted resets it. Distance fallen before entering a field still counts.
+
+Limitations that come from Minecraft's engine:
+
+- Entities do not turn upside down and cannot walk on ceilings. The game only knows ground below the feet, so on a ceiling they move as if in the air and cannot jump.
+- Creative flight ignores gravity, so it ignores these fields too.
+- The game calculates a player's own movement on their client. The server decides which fields exist and sends them to clients, and vanilla's movement checks still apply.
+
 ## How fields work
 
 - A field is a sphere centered on its machine. An entity is inside when its position (its feet) is inside.
 - `FieldMachineBlockEntity` holds the only saved copy of the settings and publishes a `PhysicsField` snapshot when it loads or changes.
 - `FieldManager` tracks the loaded fields of one dimension. It is attached to the level, so it goes away with the world.
+- `EntityMixin` changes the gravity value that vanilla already uses, on both the server and the client. `GravityPhysics` and `LawBlending` hold the math.
 - `FieldIndex` finds the fields at a position by reading one 16-block cell. Nothing scans blocks, and nothing runs per tick.
 - A field exists only while its machine's chunk is loaded. The radius limit of 32 guarantees that this chunk is loaded for any entity that can move.
 

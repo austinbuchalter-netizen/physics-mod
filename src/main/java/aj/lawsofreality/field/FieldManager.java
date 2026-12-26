@@ -15,12 +15,16 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tracks every field whose machine is loaded in one dimension. Server thread only.
+ * Tracks every field whose machine is loaded in one dimension.
+ *
+ * <p>The server's manager decides what happens. Each client has its own copy for its current dimension, filled from the
+ * machines the server sends, because the game calculates a player's own movement on their client.
  *
  * <p>The manager is attached to the level itself, so it disappears with the level when a world closes and can never
  * leak fields into the next world. It is not saved: machines own their settings and register again when they load.
@@ -40,8 +44,14 @@ public final class FieldManager {
 	public static void initialize() {
 	}
 
-	public static FieldManager get(ServerLevel level) {
+	public static FieldManager get(Level level) {
 		return level.getAttachedOrCreate(ATTACHMENT);
+	}
+
+	/** The operating fields that contain a position. Cheap enough to call for every moving entity on every tick. */
+	public static List<PhysicsField> fieldsAt(Level level, Vec3 position) {
+		FieldManager manager = level.getAttached(ATTACHMENT);
+		return manager == null ? List.of() : manager.fieldsAt(position);
 	}
 
 	/** Adds a field, or replaces the previous snapshot with the same ID. */

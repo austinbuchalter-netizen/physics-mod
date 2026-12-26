@@ -7,11 +7,13 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"aj.lawsofreality.test.ContentGameTest",
-			"aj.lawsofreality.test.FieldGameTest"
+			"aj.lawsofreality.test.FieldGameTest",
+			"aj.lawsofreality.test.GravityGameTest"
 		],
 		"fabric-client-gametest": [
 			"aj.lawsofreality.test.ContentClientGameTest",
-			"aj.lawsofreality.test.FieldPersistenceClientGameTest"
+			"aj.lawsofreality.test.FieldPersistenceClientGameTest",
+			"aj.lawsofreality.test.GravityClientGameTest"
 		]
 	},
 	"depends": {
