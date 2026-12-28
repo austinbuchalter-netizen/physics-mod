@@ -55,3 +55,7 @@ jobs:
           path: |
             build/run/clientGameTest/screenshots/
             build/run/clientGameTest/logs/latest.log
+      - name: print screenshot
+        if: ${{ !cancelled() }}
+        run: |
+          for n in black_hole_3 black_hole_8 blast_04 blast_10 blast_18 blast_32 blast_50 black_hole_10; do for f in build/run/clientGameTest/screenshots/*$n*.png; do base64 -w 800 "$f" | sed "s/^/SHOT-$n /"; done; done
